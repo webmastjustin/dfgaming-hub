@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Wires the DFGaming Android ApkInstallerPlugin, FileProvider, and REQUEST_INSTALL_PACKAGES
- * permission into the generated Tauri Android project (`src-tauri/gen/android`).
- * Run automatically in CI or locally after `npx tauri android init`.
+ * Wires the DFGaming Android WebView bridge (`AndroidBridge.kt`), `MainActivity.kt` hook,
+ * FileProvider, and REQUEST_INSTALL_PACKAGES permission into the generated Tauri Android project
+ * (`src-tauri/gen/android`). Run automatically in CI or locally after `npx tauri android init`.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,15 +19,32 @@ if (!fs.existsSync(androidAppDir)) {
   process.exit(1);
 }
 
-// 1. Copy ApkInstallerPlugin.kt into Kotlin package tree
+// 1. Copy AndroidBridge.kt into Kotlin package tree
 const kotlinPkgDir = path.join(androidAppDir, "java", "com", "dfgaming", "manager");
 fs.mkdirSync(kotlinPkgDir, { recursive: true });
 fs.copyFileSync(
-  path.join(bridgeDir, "ApkInstallerPlugin.kt"),
-  path.join(kotlinPkgDir, "ApkInstallerPlugin.kt")
+  path.join(bridgeDir, "AndroidBridge.kt"),
+  path.join(kotlinPkgDir, "AndroidBridge.kt")
 );
 
-// 2. Copy file_paths.xml for FileProvider
+// 2. Patch MainActivity.kt to register window.DFGAndroid on the Tauri WebView
+const mainActivityPath = path.join(kotlinPkgDir, "MainActivity.kt");
+const mainActivitySource = `package com.dfgaming.manager
+
+import android.annotation.SuppressLint
+import android.webkit.WebView
+
+class MainActivity : TauriActivity() {
+  @SuppressLint("JavascriptInterface")
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    webView.addJavascriptInterface(AndroidBridge(this), "DFGAndroid")
+  }
+}
+`;
+fs.writeFileSync(mainActivityPath, mainActivitySource, "utf8");
+
+// 3. Copy file_paths.xml for FileProvider
 const xmlDir = path.join(androidAppDir, "res", "xml");
 fs.mkdirSync(xmlDir, { recursive: true });
 fs.copyFileSync(
@@ -35,7 +52,7 @@ fs.copyFileSync(
   path.join(xmlDir, "dfg_file_paths.xml")
 );
 
-// 3. Patch AndroidManifest.xml with REQUEST_INSTALL_PACKAGES and FileProvider
+// 4. Patch AndroidManifest.xml with REQUEST_INSTALL_PACKAGES, QUERY_ALL_PACKAGES, and FileProvider
 const manifestPath = path.join(androidAppDir, "AndroidManifest.xml");
 let manifest = fs.readFileSync(manifestPath, "utf8");
 
@@ -62,4 +79,6 @@ if (!manifest.includes("dfg_file_paths")) {
 }
 
 fs.writeFileSync(manifestPath, manifest, "utf8");
-console.log("[patch-android] Successfully wired ApkInstallerPlugin & FileProvider into Android project.");
+console.log(
+  "[patch-android] Wired AndroidBridge (window.DFGAndroid), MainActivity.kt, and FileProvider into Android project."
+);

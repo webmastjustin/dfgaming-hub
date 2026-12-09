@@ -51,7 +51,9 @@ pub struct HubGithubConfig {
 pub struct HubAuthConfig {
     pub default_mode: String,
     pub supported_modes: Vec<String>,
+    #[serde(default)]
     pub gateway_url: String,
+    #[serde(default, alias = "githubOAuthClientId")]
     pub github_oauth_client_id: String,
 }
 

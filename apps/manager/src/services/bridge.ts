@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ArtifactAsset,
@@ -45,8 +45,32 @@ export interface GitHubDeviceCodeResponse {
   interval: number;
 }
 
+interface NativeAndroidBridge {
+  ping(): string;
+  installApk(apkPath: string): string;
+  launchPackage(packageId: string): string;
+  getInstalledPackageInfo(packageId: string): string;
+  uninstallPackage(packageId: string): string;
+}
+
+declare global {
+  interface Window {
+    DFGAndroid?: NativeAndroidBridge;
+  }
+}
+
+export function getAndroidBridge(): NativeAndroidBridge | null {
+  if (typeof window !== "undefined" && window.DFGAndroid) {
+    return window.DFGAndroid;
+  }
+  return null;
+}
+
 export function isTauriRuntime(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return (
+    typeof window !== "undefined" &&
+    (isTauri() || "__TAURI_INTERNALS__" in window || Boolean(window.DFGAndroid))
+  );
 }
 
 const STORAGE_PREFIX = "dfg_preview_";
@@ -71,12 +95,12 @@ function writeLocal<T>(key: string, value: T): void {
 function detectWebPlatform(): PlatformInfo {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   if (/Android/i.test(ua)) {
-    return { os: "android", arch: "aarch64", target: "android-arm64", isMobile: true, managerVersion: "1.0.0" };
+    return { os: "android", arch: "aarch64", target: "android-arm64", isMobile: true, managerVersion: "1.0.1" };
   }
   if (/Mac/i.test(ua)) {
-    return { os: "macos", arch: "aarch64", target: "macos-aarch64", isMobile: false, managerVersion: "1.0.0" };
+    return { os: "macos", arch: "aarch64", target: "macos-aarch64", isMobile: false, managerVersion: "1.0.1" };
   }
-  return { os: "windows", arch: "x86_64", target: "windows-x86_64", isMobile: false, managerVersion: "1.0.0" };
+  return { os: "windows", arch: "x86_64", target: "windows-x86_64", isMobile: false, managerVersion: "1.0.1" };
 }
 
 const DEFAULT_PREVIEW_SETTINGS: ManagerSettings = {
@@ -92,6 +116,10 @@ const DEFAULT_PREVIEW_SETTINGS: ManagerSettings = {
 
 type ProgressListener = (evt: DownloadProgressEvent) => void;
 const previewListeners = new Set<ProgressListener>();
+
+export interface ActionResult {
+  message?: string;
+}
 
 export const managerApi = {
   async getPlatformInfo(): Promise<PlatformInfo> {
@@ -230,9 +258,42 @@ export const managerApi = {
     return readLocal<InstalledAppRecord[]>("installed", []);
   },
 
-  async installApp(appId: string, version: string): Promise<InstalledAppRecord> {
-    if (isTauriRuntime()) return invoke<InstalledAppRecord>("install_app", { appId, version });
-    // Simulated install in web preview mode so UI flows are fully testable without Rust
+  isAndroidPackageInstalled(packageId?: string): boolean | null {
+    const android = getAndroidBridge();
+    if (!android || !packageId) return null;
+    try {
+      const info = JSON.parse(android.getInstalledPackageInfo(packageId)) as {
+        installed?: boolean;
+      };
+      return Boolean(info.installed);
+    } catch {
+      return null;
+    }
+  },
+
+  async installApp(
+    appId: string,
+    version: string
+  ): Promise<{ record: InstalledAppRecord; message?: string }> {
+    if (isTauriRuntime()) {
+      const record = await invoke<InstalledAppRecord>("install_app", { appId, version });
+      const android = getAndroidBridge();
+      if (android && record.installPath.toLowerCase().endsWith(".apk")) {
+        const res = JSON.parse(android.installApk(record.installPath)) as {
+          ok: boolean;
+          status?: string;
+          message?: string;
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(res.error ?? "Failed to open Android APK installer.");
+        }
+        return { record, message: res.message };
+      }
+      return { record, message: `Installed ${appId} v${version}.` };
+    }
+
+    // Simulated install in web preview mode so UI flows are testable in a desktop browser
     const catalog = await this.fetchCatalog();
     const manifest = catalog.apps.find((a) => a.id === appId);
     if (!manifest) throw new Error("App not found");
@@ -277,29 +338,75 @@ export const managerApi = {
         message: "Installed successfully (preview mode)"
       });
     }
-    return rec;
+    return { record: rec, message: `Simulated install of ${appId} (browser preview mode).` };
   },
 
   async cancelDownload(appId: string): Promise<void> {
     if (isTauriRuntime()) return invoke("cancel_download", { appId });
   },
 
-  async launchApp(appId: string): Promise<void> {
-    if (isTauriRuntime()) return invoke("launch_app", { appId });
-    alert(`Launching ${appId} (native launch executes inside Windows/macOS/Android Tauri app).`);
+  async launchApp(appId: string, record?: InstalledAppRecord): Promise<ActionResult> {
+    const android = getAndroidBridge();
+    if (android) {
+      const pkgId = record?.androidPackageId ?? record?.launchTarget ?? "";
+      const launchRes = JSON.parse(android.launchPackage(pkgId)) as {
+        ok: boolean;
+        notInstalled?: boolean;
+        error?: string;
+      };
+      if (launchRes.ok) {
+        return { message: `Launching ${appId}...` };
+      }
+      // If APK was downloaded but Android install wasn't completed yet, open the APK installer automatically
+      if (launchRes.notInstalled && record?.installPath?.toLowerCase().endsWith(".apk")) {
+        const instRes = JSON.parse(android.installApk(record.installPath)) as {
+          ok: boolean;
+          message?: string;
+          error?: string;
+        };
+        if (instRes.ok) {
+          return {
+            message:
+              instRes.message ??
+              "APK was downloaded but not yet installed on Android — opening installer now."
+          };
+        }
+        throw new Error(instRes.error ?? launchRes.error ?? "Failed to open Android installer.");
+      }
+      throw new Error(launchRes.error ?? `Unable to launch ${appId} on Android.`);
+    }
+
+    if (isTauriRuntime()) {
+      await invoke("launch_app", { appId });
+      return { message: `Launched ${appId}.` };
+    }
+    return {
+      message: `Preview mode: native launch for ${appId} runs inside the Windows/macOS/Android app.`
+    };
   },
 
-  async uninstallApp(appId: string): Promise<void> {
-    if (isTauriRuntime()) return invoke("uninstall_app", { appId });
+  async uninstallApp(appId: string, record?: InstalledAppRecord): Promise<ActionResult> {
+    const android = getAndroidBridge();
+    if (android) {
+      const pkgId = record?.androidPackageId ?? record?.launchTarget;
+      if (pkgId && this.isAndroidPackageInstalled(pkgId)) {
+        android.uninstallPackage(pkgId);
+      }
+    }
+    if (isTauriRuntime()) {
+      await invoke("uninstall_app", { appId });
+      return { message: `Removed ${appId}.` };
+    }
     const next = readLocal<InstalledAppRecord[]>("installed", []).filter((i) => i.appId !== appId);
     writeLocal("installed", next);
+    return { message: `Removed ${appId} (preview mode).` };
   },
 
   async checkManagerUpdate(): Promise<ManagerUpdateStatus> {
     if (isTauriRuntime()) return invoke<ManagerUpdateStatus>("check_manager_update");
     return {
-      currentVersion: "1.0.0",
-      latestVersion: "1.0.0",
+      currentVersion: "1.0.1",
+      latestVersion: "1.0.1",
       updateAvailable: false,
       channel: "stable"
     };

@@ -59,6 +59,7 @@ export const App: React.FC = () => {
   const [progressMap, setProgressMap] = useState<Record<string, DownloadProgressEvent>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const installedMap = useMemo(() => {
     const map: Record<string, InstalledAppRecord> = {};
@@ -162,10 +163,12 @@ export const App: React.FC = () => {
 
   const handleInstall = async (appId: string, version: string) => {
     setError(null);
+    setNotice(null);
     try {
-      await managerApi.installApp(appId, version);
+      const res = await managerApi.installApp(appId, version);
       const updated = await managerApi.getInstalledApps();
       setInstalledList(updated);
+      if (res.message) setNotice(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -173,27 +176,34 @@ export const App: React.FC = () => {
 
   const handleUninstall = async (appId: string) => {
     setError(null);
+    setNotice(null);
     try {
-      await managerApi.uninstallApp(appId);
+      const res = await managerApi.uninstallApp(appId, installedMap[appId]);
       const updated = await managerApi.getInstalledApps();
       setInstalledList(updated);
+      if (res.message) setNotice(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
 
   const handleLaunch = async (appId: string) => {
+    setError(null);
+    setNotice(null);
     try {
-      await managerApi.launchApp(appId);
+      const res = await managerApi.launchApp(appId, installedMap[appId]);
+      if (res.message) setNotice(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   };
 
   const handleSelfUpdate = async () => {
+    setError(null);
+    setNotice(null);
     try {
       const msg = await managerApi.installManagerSelfUpdate();
-      alert(msg);
+      setNotice(msg);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -321,6 +331,21 @@ export const App: React.FC = () => {
               <button className="btn btn-primary" onClick={() => void handleSelfUpdate()}>
                 Update Manager
               </button>
+            </div>
+          )}
+
+          {notice && (
+            <div
+              style={{
+                padding: "12px 16px",
+                borderRadius: 12,
+                background: "rgba(56, 189, 248, 0.14)",
+                border: "1px solid rgba(56, 189, 248, 0.35)",
+                color: "#bae6fd",
+                fontSize: 13
+              }}
+            >
+              {notice}
             </div>
           )}
 

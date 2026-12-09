@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Save } from "lucide-react";
 import type { ManagerSettings, ReleaseChannel } from "@dfg/shared";
-import type { PlatformInfo } from "../services/bridge";
+import { getAndroidBridge, isTauriRuntime, type PlatformInfo } from "../services/bridge";
 
 interface SettingsViewProps {
   settings: ManagerSettings;
@@ -108,6 +108,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, platform, 
         <div>
           OS: <code>{platform.os}</code> · Arch: <code>{platform.arch}</code> · Target:{" "}
           <code>{platform.target}</code> · Manager: <code>v{platform.managerVersion}</code>
+        </div>
+        <div>
+          Runtime: <code>{isTauriRuntime() ? "Native Tauri v2" : "Web Preview"}</code> · Android
+          Bridge: <code>{getAndroidBridge() ? "Active (DFGAndroid)" : "Not present"}</code>
         </div>
       </div>
     </div>

@@ -501,9 +501,14 @@ pub fn launch_installed_app(record: &InstalledAppRecord) -> Result<(), String> {
 
     #[cfg(target_os = "android")]
     {
-        // On Android, the frontend invokes the Kotlin ApkInstallerPlugin.launchPackage command directly.
-        let _ = record;
-        return Ok(());
+        Err(format!(
+            "Android launch must run through the native DFGAndroid WebView bridge (package: {}).",
+            record
+                .android_package_id
+                .as_deref()
+                .or(record.launch_target.as_deref())
+                .unwrap_or("unknown")
+        ))
     }
 
     #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "android")))]
