@@ -35,7 +35,8 @@ export interface HubConfig {
     defaultMode: AuthMode;
     supportedModes: AuthMode[];
     gatewayUrl: string;
-    githubOAuthClientId: string;
+    githubOauthClientId?: string;
+    githubOAuthClientId?: string;
   };
   channels: ReleaseChannel[];
   defaultChannel: ReleaseChannel;

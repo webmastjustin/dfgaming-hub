@@ -123,8 +123,10 @@ export const App: React.FC = () => {
   }, [catalog, installedMap, defaultChannel, perAppChannels, platform.target]);
 
   const updatesCount = useMemo(
-    () => enrichedApps.filter((e) => e.status.hasUpdate).length,
-    [enrichedApps]
+    () =>
+      enrichedApps.filter((e) => e.status.hasUpdate).length +
+      (managerUpdate?.updateAvailable ? 1 : 0),
+    [enrichedApps, managerUpdate]
   );
 
   const filteredApps = useMemo(() => {
@@ -401,7 +403,7 @@ export const App: React.FC = () => {
                 </div>
               )}
 
-              {filteredApps.length === 0 ? (
+              {filteredApps.length === 0 && !(section === "updates" && managerUpdate?.updateAvailable) ? (
                 <div className="card" style={{ textAlign: "center", padding: 40 }}>
                   <p style={{ margin: 0, color: "var(--text-muted)" }}>
                     {section === "updates"
@@ -409,7 +411,7 @@ export const App: React.FC = () => {
                       : "No apps matched your current filter."}
                   </p>
                 </div>
-              ) : (
+              ) : filteredApps.length > 0 ? (
                 <div className="app-grid">
                   {filteredApps.map(({ app, status }) => {
                     const prog = progressMap[app.id];
@@ -531,7 +533,7 @@ export const App: React.FC = () => {
                     );
                   })}
                 </div>
-              )}
+              ) : null}
             </>
           )}
 

@@ -11,7 +11,6 @@
     "defaultMode": "public",
     "supportedModes": ["public", "github-token", "invite-gateway"],
     "gatewayUrl": "",
-    "githubOAuthClientId": "",
     "githubOauthClientId": ""
   },
   "channels": ["stable", "beta"],
