@@ -10,6 +10,11 @@ on:
         description: "Release tag (e.g. v1.0.0 or v1.1.0-beta.1)"
         required: true
         type: string
+      skip_desktop:
+        description: "Skip Windows/macOS builds (only build Android and sync hub)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -58,6 +63,7 @@ jobs:
 
   build-desktop:
     needs: prepare-release
+    if: ${{ !inputs.skip_desktop }}
     strategy:
       fail-fast: false
       matrix:
@@ -123,14 +129,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK & Build Tools
+      - name: Configure Android SDK, NDK & Build Tools
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
 
       - name: Setup Rust + Android targets
         uses: dtolnay/rust-toolchain@stable
