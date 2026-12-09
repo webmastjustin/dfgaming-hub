@@ -285,6 +285,21 @@ jobs:
               --repo "${{ github.repository }}" \
               --changelog "DFGaming Manager $TAG for Windows, macOS, and Android." \
               $ARGS
+            git config user.name "DFGaming Release Bot"
+            git config user.email "bot@dfgaming.gg"
+            git fetch origin main
+            git checkout -B main origin/main
+            node tools/dfg-publish/dist/cli.js register-release \
+              --app manager \
+              --version "$VERSION" \
+              --channel "$CHANNEL" \
+              --tag "$TAG" \
+              --repo "${{ github.repository }}" \
+              --changelog "DFGaming Manager $TAG for Windows, macOS, and Android." \
+              $ARGS
+            git add registry/manager.json
+            git commit -m "chore(registry): record manager $TAG [skip ci]" || true
+            git push origin main || true
           else
             npm run catalog:build
           fi
