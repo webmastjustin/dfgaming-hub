@@ -153,6 +153,32 @@ jobs:
       - name: Initialize & Patch Android project
         working-directory: apps/manager
         run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url mirrorUrl }
+                google()
+                gradlePluginPortal()
+              }
+            }
+          }
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url mirrorUrl }
+                google()
+                gradlePluginPortal()
+              }
+            }
+            repositories {
+              maven { url mirrorUrl }
+              google()
+            }
+          }
+          EOF
           npx tauri android init --ci
           node scripts/patch-android-project.mjs
 
