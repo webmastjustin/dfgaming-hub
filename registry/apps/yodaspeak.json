@@ -1,51 +1,51 @@
 {
   "id": "yodaspeak",
   "name": "YodaSpeak",
-  "tagline": "12 swappable characters across 5 franchises + zero-credit Fun DB (Windows, macOS & Android)",
-  "description": "Rewrites messages on the fly into 12 characters organized by franchise: Star Wars (Yoda + Sassy, K-2SO), Borderlands (Mr. Torgue, Claptrap), The Princess Bride (Inigo Montoya, Vizzini, Fezzik), The Office (Michael Scott, Dwight Schrute, Kevin Malone), and Books & Fantasy (Gollum, Dr. Seuss) — backed by a synced 493-line SQLite Fun DB. Supports Windows 10/11, macOS, and Android.",
+  "tagline": "Work Pro + Statler & Waldorf + 12 swappable characters + 685+ line synced DB",
+  "description": "Includes Work Pro (reads the last 5 messages in your active chat for clean workplace replies) plus 13 swappable fun voices across Star Wars, Borderlands, The Princess Bride, The Office, Books & Fantasy, and The Muppets (Statler & Waldorf balcony hecklers!) — backed by a 685+ line synced SQLite DB.",
   "kind": "app",
   "developer": "DFGaming",
-  "tags": ["Utility", "Windows", "macOS", "Android", "Messaging"],
+  "tags": ["Utility", "Work", "Windows", "macOS", "Android", "Messaging"],
   "androidPackageId": "com.yodaspeak.app",
   "sourceRepo": "webmastjustin/dfgaming-hub",
   "privateAccess": false,
   "releases": [
     {
-      "version": "1.6.1",
+      "version": "1.7.1",
       "channel": "stable",
-      "publishedAt": "2026-12-09T15:45:00Z",
-      "changelog": "- NEW: Native portable Windows 10/11 desktop app (YodaSpeak.exe) with non-focus-stealing floating bar, Ctrl+Shift+Y global hotkey, system tray, all 12 voices & synced 493-line Fun DB\n- Fixed macOS floating bar dragging: added dedicated ⋮⋮ drag handle + click-or-drag Character Head orb with first-mouse support",
+      "publishedAt": "2026-12-09T20:17:00Z",
+      "changelog": "- NEW: Statler & Waldorf (The Muppets) — curmudgeonly balcony hecklers with two-line back-and-forth roasts, groan-worthy puns, DOHOHOHO!! laugh, custom balcony icon, and 46 seeded lines\n- Total synced SQLite DB expanded to 685+ lines across all 14 profiles (Work Pro + 13 comedy voices)",
       "platforms": {
         "windows-x86_64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Windows.zip",
           "fileName": "YodaSpeak-Windows.zip",
           "format": "zip",
-          "size": 46643,
-          "sha256": "7554cd142b5c4686bcb98f23e06bf35c8b2ecaa5c7c91d617ff42c746063377b",
+          "size": 51783,
+          "sha256": "d7fe952b2eb805772f80bb368a7c25740fb028b8e1e6c065b34bb69426a4667f",
           "launchTarget": "YodaSpeak.exe"
         },
         "macos-aarch64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
           "fileName": "YodaSpeak-Mac.zip",
           "format": "zip",
-          "size": 49935,
-          "sha256": "4c6e61ee9fb6773229024abfc2d9ebbc87c90c153ab6baee115f950c15c58c63",
+          "size": 53026,
+          "sha256": "6ea6dca7a7ee1feb38cb7610a6ef08072ae9d7e2f74c8ead0f8b255664d23297",
           "launchTarget": "build-and-install.sh"
         },
         "macos-x86_64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
           "fileName": "YodaSpeak-Mac.zip",
           "format": "zip",
-          "size": 49935,
-          "sha256": "4c6e61ee9fb6773229024abfc2d9ebbc87c90c153ab6baee115f950c15c58c63",
+          "size": 53026,
+          "sha256": "6ea6dca7a7ee1feb38cb7610a6ef08072ae9d7e2f74c8ead0f8b255664d23297",
           "launchTarget": "build-and-install.sh"
         },
         "android-universal": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak.apk",
           "fileName": "YodaSpeak.apk",
           "format": "apk",
-          "size": 19003653,
-          "sha256": "d28cd6a50c465da3b47f27654481d2dd695c652507264a17ba15900c5f5aa937",
+          "size": 19006073,
+          "sha256": "39c915e4ed088970354ea01115c9d8e53b8517bf0eaee51fadda2fbc680c28ae",
           "launchTarget": "com.yodaspeak.app"
         }
       }
