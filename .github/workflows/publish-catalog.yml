@@ -46,13 +46,16 @@ jobs:
           gh release upload "$TAG" registry/dist/catalog.json --clobber
 
       - name: Sync hub page & catalog.json to dfgaming.net/hub (optional SFTP)
-        if: ${{ secrets.DH_PASSWORD != '' }}
         env:
           SSHPASS: ${{ secrets.DH_PASSWORD }}
           DH_HOST: ${{ secrets.DH_HOST || 'pdx1-shared-a1-26.dreamhost.com' }}
           DH_USER: ${{ secrets.DH_USERNAME || 'dh_dfg_mods' }}
           DH_DIR: ${{ secrets.DH_REMOTE_DIR || '/home/dh_dfg_mods/dfgaming.net/public/hub' }}
         run: |
+          if [ -z "$SSHPASS" ]; then
+            echo "DH_PASSWORD secret not set; skipping dfgaming.net/hub SFTP sync."
+            exit 0
+          fi
           sudo apt-get update && sudo apt-get install -y sshpass
           sshpass -e ssh -o StrictHostKeyChecking=accept-new "${DH_USER}@${DH_HOST}" "mkdir -p '${DH_DIR}/assets' '${DH_DIR}/downloads'"
           sshpass -e scp -o StrictHostKeyChecking=accept-new web/hub/index.html web/hub/.htaccess registry/dist/catalog.json "${DH_USER}@${DH_HOST}:${DH_DIR}/"
