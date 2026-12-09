@@ -1,0 +1,30 @@
+{
+  "id": "dfg-wow-addons",
+  "name": "DFG WoW — Addons Pack",
+  "tagline": "VIPMenu, MultiBot, and realm UI addons for DFG WoW",
+  "description": "Curated addon bundle for DFGaming's Wrath 3.3.5a server. Installs directly into your DFG WoW folder and updates cleanly when addons change.",
+  "kind": "mod",
+  "parentAppId": "dfg-wow",
+  "developer": "DFGaming",
+  "tags": ["Mod", "WoW Addons", "3.3.5a"],
+  "sourceRepo": "webmastjustin/dfgaming-hub",
+  "privateAccess": false,
+  "releases": [
+    {
+      "version": "2.0.0",
+      "channel": "stable",
+      "publishedAt": "2026-11-05T21:05:43Z",
+      "changelog": "- Updated VIPMenu and MultiBot addon bundle (v2)",
+      "platforms": {
+        "universal": {
+          "url": "https://dfgaming.net/wow/addons.zip",
+          "fileName": "addons.zip",
+          "format": "zip",
+          "size": 3734387,
+          "sha256": "57f64f147aa1f92c9604cd41e55ca0079c86b261aa8c645d90f3d06e1cfd6419",
+          "modTargetSubdir": "Interface/AddOns"
+        }
+      }
+    }
+  ]
+}

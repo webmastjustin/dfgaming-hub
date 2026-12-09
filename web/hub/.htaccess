@@ -1,0 +1,11 @@
+# Enable CORS and fresh caching for unified catalog & self-updater JSON feeds
+<IfModule mod_headers.c>
+  <FilesMatch "\.(json|sha256)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "no-cache, must-revalidate, max-age=60"
+  </FilesMatch>
+</IfModule>
+
+AddType application/vnd.android.package-archive .apk
+AddType application/x-apple-diskimage .dmg
+AddType application/octet-stream .msi .exe

@@ -1,0 +1,18 @@
+{
+  "hubName": "DFGaming Hub",
+  "github": {
+    "owner": "webmastjustin",
+    "repo": "dfgaming-hub",
+    "catalogReleaseTag": "catalog-latest",
+    "catalogAssetName": "catalog.json",
+    "updaterAssetName": "latest.json"
+  },
+  "auth": {
+    "defaultMode": "public",
+    "supportedModes": ["public", "github-token", "invite-gateway"],
+    "gatewayUrl": "",
+    "githubOAuthClientId": ""
+  },
+  "channels": ["stable", "beta"],
+  "defaultChannel": "stable"
+}

@@ -1,0 +1,83 @@
+name: Reusable — Register Game/App Release into DFGaming Hub
+
+on:
+  workflow_call:
+    inputs:
+      app_id:
+        description: "App ID matching registry/apps/<app_id>.json"
+        required: true
+        type: string
+      version:
+        description: "Semantic version (e.g. 1.3.0 or 1.4.0-beta.1)"
+        required: true
+        type: string
+      channel:
+        description: "stable or beta"
+        required: false
+        default: "stable"
+        type: string
+      release_tag:
+        description: "GitHub Release tag in source repo"
+        required: true
+        type: string
+      source_repo:
+        description: "Source GitHub repo (owner/repo)"
+        required: true
+        type: string
+      changelog:
+        description: "Release notes text"
+        required: false
+        default: "New update released."
+        type: string
+      artifact_specs:
+        description: "Space-separated platform:path pairs (e.g. windows-x86_64:dist/win.zip android-arm64:dist/app.apk)"
+        required: true
+        type: string
+    secrets:
+      HUB_DISPATCH_TOKEN:
+        description: "PAT with contents:write on the central dfgaming-hub repository"
+        required: true
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout central DFGaming Hub
+        uses: actions/checkout@v4
+        with:
+          repository: webmastjustin/dfgaming-hub
+          token: ${{ secrets.HUB_DISPATCH_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install & build publisher CLI
+        run: |
+          npm ci
+          npm --workspace @dfg/shared run build
+          npm --workspace @dfg/publish run build
+
+      - name: Register release & publish unified catalog
+        env:
+          GH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
+        run: |
+          ARGS=""
+          for spec in ${{ inputs.artifact_specs }}; do
+            ARGS="$ARGS --artifact $spec"
+          done
+          node tools/dfg-publish/dist/cli.js register-release \
+            --app "${{ inputs.app_id }}" \
+            --version "${{ inputs.version }}" \
+            --channel "${{ inputs.channel }}" \
+            --tag "${{ inputs.release_tag }}" \
+            --repo "${{ inputs.source_repo }}" \
+            --changelog "${{ inputs.changelog }}" \
+            $ARGS
+          git config user.name "DFGaming Release Bot"
+          git config user.email "bot@dfgaming.gg"
+          git add registry/
+          git commit -m "release(${{ inputs.app_id }}): v${{ inputs.version }} (${{ inputs.channel }})" || true
+          git push
+          npm run publish:release

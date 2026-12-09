@@ -1,0 +1,59 @@
+name: Publish Unified Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "registry/**"
+      - "web/hub/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build shared & validate registry manifests
+        run: |
+          npm --workspace @dfg/shared run build
+          npm run catalog:validate
+          npm run catalog:build
+
+      - name: Publish catalog.json to catalog-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="catalog-latest"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "DFGaming Unified Catalog" \
+              --notes "Auto-generated unified catalog feed for Windows, macOS, and Android."
+          fi
+          gh release upload "$TAG" registry/dist/catalog.json --clobber
+
+      - name: Sync hub page & catalog.json to dfgaming.net/hub (optional SFTP)
+        if: ${{ secrets.DH_PASSWORD != '' }}
+        env:
+          SSHPASS: ${{ secrets.DH_PASSWORD }}
+          DH_HOST: ${{ secrets.DH_HOST || 'pdx1-shared-a1-26.dreamhost.com' }}
+          DH_USER: ${{ secrets.DH_USERNAME || 'dh_dfg_mods' }}
+          DH_DIR: ${{ secrets.DH_REMOTE_DIR || '/home/dh_dfg_mods/dfgaming.net/public/hub' }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y sshpass
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new "${DH_USER}@${DH_HOST}" "mkdir -p '${DH_DIR}/assets' '${DH_DIR}/downloads'"
+          sshpass -e scp -o StrictHostKeyChecking=accept-new web/hub/index.html web/hub/.htaccess registry/dist/catalog.json "${DH_USER}@${DH_HOST}:${DH_DIR}/"
+          sshpass -e scp -o StrictHostKeyChecking=accept-new web/hub/assets/* "${DH_USER}@${DH_HOST}:${DH_DIR}/assets/"

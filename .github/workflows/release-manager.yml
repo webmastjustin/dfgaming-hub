@@ -1,0 +1,287 @@
+name: Release DFGaming Manager (Windows, macOS, Android)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0 or v1.1.0-beta.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      channel: ${{ steps.meta.outputs.channel }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - name: Determine release metadata
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          if [[ "$TAG" == *"-"* ]]; then
+            CHANNEL="beta"
+            PRE="true"
+          else
+            CHANNEL="stable"
+            PRE="false"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure GitHub Release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          PRE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            EXTRA=""
+            if [ "$PRE" = "true" ]; then EXTRA="--prerelease"; fi
+            gh release create "$TAG" \
+              --repo "${{ github.repository }}" \
+              --title "DFGaming Manager $TAG" \
+              --notes "Cross-platform DFGaming App Manager release for Windows, macOS, and Android. Setup guide: https://dfgaming.net/hub/" \
+              $EXTRA
+          fi
+
+  build-desktop:
+    needs: prepare-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: "--target universal-apple-darwin"
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install workspace dependencies & build shared
+        run: |
+          npm ci
+          npm --workspace @dfg/shared run build
+
+      - name: Build & Upload Tauri Desktop Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/manager
+          tagName: ${{ needs.prepare-release.outputs.tag }}
+          releaseName: "DFGaming Manager ${{ needs.prepare-release.outputs.tag }}"
+          releaseBody: "Cross-platform DFGaming App Manager release for Windows, macOS, and Android. Setup guide: https://dfgaming.net/hub/"
+          releaseDraft: false
+          prerelease: ${{ needs.prepare-release.outputs.prerelease == 'true' }}
+          includeUpdaterJson: true
+          args: ${{ matrix.args }}
+
+  build-android:
+    needs: prepare-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK & Build Tools
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> "$GITHUB_ENV"
+
+      - name: Setup Rust + Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Install dependencies & build shared
+        run: |
+          npm ci
+          npm --workspace @dfg/shared run build
+
+      - name: Initialize & Patch Android project
+        working-directory: apps/manager
+        run: |
+          npx tauri android init --ci
+          node scripts/patch-android-project.mjs
+
+      - name: Build Android Universal APK
+        working-directory: apps/manager
+        run: npx tauri android build --apk --target aarch64
+
+      - name: Sign & Upload Android APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          RAW_APK=$(find apps/manager/src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          if [ -z "$RAW_APK" ]; then
+            echo "No APK artifact found!"
+            exit 1
+          fi
+
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          OUT_APK="dfgaming-manager-${TAG}-arm64.apk"
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > dfg-release.jks
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" aligned.apk
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks dfg-release.jks \
+              --ks-pass "pass:${ANDROID_KEYSTORE_PASSWORD}" \
+              --ks-key-alias "${ANDROID_KEY_ALIAS}" \
+              --key-pass "pass:${ANDROID_KEY_PASSWORD}" \
+              --out "$OUT_APK" \
+              aligned.apk
+            rm -f dfg-release.jks aligned.apk
+          else
+            # Fallback to ephemeral signing key so APK is still installable
+            keytool -genkey -v -keystore temp.jks -keyalg RSA -keysize 2048 -validity 3650 \
+              -alias dfgaming -storepass dfgaming123 -keypass dfgaming123 \
+              -dname "CN=DFGaming, OU=Hub, O=DFGaming, L=US, ST=US, C=US"
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" aligned.apk
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks temp.jks --ks-pass pass:dfgaming123 --ks-key-alias dfgaming --key-pass pass:dfgaming123 \
+              --out "$OUT_APK" aligned.apk
+            rm -f temp.jks aligned.apk
+          fi
+
+          gh release upload "$TAG" "$OUT_APK" --repo "${{ github.repository }}" --clobber
+
+  sync-hub-catalog:
+    needs: [prepare-release, build-desktop, build-android]
+    if: always() && (needs.build-desktop.result == 'success' || needs.build-android.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install & build publisher CLI
+        run: |
+          npm ci
+          npm --workspace @dfg/shared run build
+          npm --workspace @dfg/publish run build
+
+      - name: Register freshly built artifacts into manager.json & rebuild catalog.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+          VERSION: ${{ needs.prepare-release.outputs.version }}
+          CHANNEL: ${{ needs.prepare-release.outputs.channel }}
+        run: |
+          mkdir -p release-assets
+          gh release download "$TAG" --repo "${{ github.repository }}" --dir release-assets --clobber || true
+          ls -la release-assets
+
+          ARGS=""
+          WIN_EXE=$(find release-assets -maxdepth 1 -name "*setup.exe" | head -n 1 || true)
+          if [ -n "$WIN_EXE" ]; then
+            ARGS="$ARGS --artifact windows-x86_64:$WIN_EXE"
+          fi
+
+          MAC_DMG=$(find release-assets -maxdepth 1 -name "*.dmg" | head -n 1 || true)
+          if [ -n "$MAC_DMG" ]; then
+            ARGS="$ARGS --artifact macos-aarch64:$MAC_DMG --artifact macos-x86_64:$MAC_DMG"
+          fi
+
+          ANDROID_APK=$(find release-assets -maxdepth 1 -name "*.apk" | head -n 1 || true)
+          if [ -n "$ANDROID_APK" ]; then
+            ARGS="$ARGS --artifact android-universal:$ANDROID_APK:com.dfgaming.manager"
+          fi
+
+          if [ -n "$ARGS" ]; then
+            node tools/dfg-publish/dist/cli.js register-release \
+              --app manager \
+              --version "$VERSION" \
+              --channel "$CHANNEL" \
+              --tag "$TAG" \
+              --repo "${{ github.repository }}" \
+              --changelog "DFGaming Manager $TAG for Windows, macOS, and Android." \
+              $ARGS
+          else
+            npm run catalog:build
+          fi
+
+      - name: Upload catalog.json & latest.json to catalog-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view catalog-latest --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create catalog-latest \
+              --repo "${{ github.repository }}" \
+              --title "DFGaming Unified Catalog" \
+              --notes "Auto-generated unified catalog & updater feed."
+          fi
+          gh release upload catalog-latest registry/dist/catalog.json --repo "${{ github.repository }}" --clobber
+          if [ -f release-assets/latest.json ]; then
+            gh release upload catalog-latest release-assets/latest.json --repo "${{ github.repository }}" --clobber
+          fi
+
+      - name: Sync catalog.json, latest.json & hub page to dfgaming.net/hub
+        if: ${{ secrets.DH_PASSWORD != '' }}
+        env:
+          SSHPASS: ${{ secrets.DH_PASSWORD }}
+          DH_HOST: ${{ secrets.DH_HOST || 'pdx1-shared-a1-26.dreamhost.com' }}
+          DH_USER: ${{ secrets.DH_USERNAME || 'dh_dfg_mods' }}
+          DH_DIR: ${{ secrets.DH_REMOTE_DIR || '/home/dh_dfg_mods/dfgaming.net/public/hub' }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y sshpass
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new "${DH_USER}@${DH_HOST}" "mkdir -p '${DH_DIR}/assets' '${DH_DIR}/downloads'"
+          sshpass -e scp -o StrictHostKeyChecking=accept-new web/hub/index.html web/hub/.htaccess registry/dist/catalog.json "${DH_USER}@${DH_HOST}:${DH_DIR}/"
+          if [ -f release-assets/latest.json ]; then
+            sshpass -e scp -o StrictHostKeyChecking=accept-new release-assets/latest.json "${DH_USER}@${DH_HOST}:${DH_DIR}/"
+          fi
+          sshpass -e scp -o StrictHostKeyChecking=accept-new web/hub/assets/* "${DH_USER}@${DH_HOST}:${DH_DIR}/assets/"

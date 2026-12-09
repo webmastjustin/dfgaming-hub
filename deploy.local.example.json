@@ -1,0 +1,7 @@
+{
+  "Host": "pdx1-shared-a1-26.dreamhost.com",
+  "Port": 22,
+  "Username": "dh_dfg_mods",
+  "Password": "CHANGE_ME_OR_SET_DH_PASSWORD_ENV",
+  "RemoteDir": "/home/dh_dfg_mods/dfgaming.net/public/hub"
+}

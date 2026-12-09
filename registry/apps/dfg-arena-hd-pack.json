@@ -1,0 +1,30 @@
+{
+  "id": "dfg-arena-hd-pack",
+  "name": "DFG Arena — 4K Texture & Audio Pack",
+  "tagline": "High-resolution textures & remastered soundtrack mod",
+  "description": "Drop-in asset pack that upgrades DFG Arena textures to 4K PBR and adds lossless spatial audio stems. Automatically installs into DFG Arena's mods folder and uninstalls cleanly.",
+  "kind": "asset-pack",
+  "parentAppId": "dfg-arena",
+  "developer": "DFGaming",
+  "tags": ["Mod", "4K Textures", "Audio"],
+  "sourceRepo": "webmastjustin/dfg-arena-hd-pack",
+  "privateAccess": false,
+  "releases": [
+    {
+      "version": "1.0.2",
+      "channel": "stable",
+      "publishedAt": "2026-12-02T09:00:00Z",
+      "changelog": "- Added 4K material maps for Season 2 arenas\n- Reduced archive size by 22% with improved compression",
+      "platforms": {
+        "universal": {
+          "url": "https://github.com/webmastjustin/dfg-arena-hd-pack/releases/download/v1.0.2/dfg-arena-hd-pack-1.0.2.zip",
+          "fileName": "dfg-arena-hd-pack-1.0.2.zip",
+          "format": "zip",
+          "size": 612000000,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "modTargetSubdir": "mods/hd-pack"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DFGaming Manager",
+  "version": "1.0.0",
+  "identifier": "com.dfgaming.manager",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "title": "DFGaming Manager",
+        "width": 1220,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 620,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "minSdkVersion": 26
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEEzQkZERTFDNTA4ODlEOTUKUldTVm5ZaFFITjYvbzdUVGxWbURTNHJnSzZyTkpTdFpiY2dxZVAyR1VNYmdRSUk2b25uZ2MrTWgK",
+      "endpoints": [
+        "https://dfgaming.net/hub/latest.json",
+        "https://github.com/webmastjustin/dfgaming-hub/releases/download/catalog-latest/latest.json"
+      ]
+    }
+  }
+}

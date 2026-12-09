@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Rust / Tauri
+target/
+apps/manager/src-tauri/gen/
+apps/manager/src-tauri/target/
+
+# Local generated catalog & secrets
+.env
+.env.local
+deploy.local.json
+.tauri-signing.key*
+*.keystore
+*.jks
+*.key
+*.key.pub
+*.pem
+services/auth-gateway/data/*.json
+!services/auth-gateway/data/.gitkeep
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

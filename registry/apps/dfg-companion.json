@@ -1,0 +1,45 @@
+{
+  "id": "dfg-companion",
+  "name": "DFG Studio Companion",
+  "tagline": "Overlay, stats tracker, and voice bridge",
+  "description": "Lightweight companion utility for Windows, macOS, and Android providing real-time match telemetry, screenshot syncing, and squad notifications.",
+  "kind": "app",
+  "developer": "DFGaming",
+  "tags": ["Utility", "Overlay", "Telemetry"],
+  "androidPackageId": "com.dfgaming.companion",
+  "sourceRepo": "webmastjustin/dfg-companion",
+  "privateAccess": true,
+  "releases": [
+    {
+      "version": "2.0.1",
+      "channel": "stable",
+      "publishedAt": "2026-12-05T15:30:00Z",
+      "changelog": "- Added Discord Rich Presence toggle\n- Faster cloud clip sync\n- Fixed tray icon scaling on HiDPI macOS screens",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/webmastjustin/dfg-companion/releases/download/v2.0.1/dfg-companion-2.0.1-setup.msi",
+          "fileName": "dfg-companion-2.0.1-setup.msi",
+          "format": "msi",
+          "size": 28400000,
+          "sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfg-companion/releases/download/v2.0.1/dfg-companion-2.0.1-arm64.dmg",
+          "fileName": "dfg-companion-2.0.1-arm64.dmg",
+          "format": "dmg",
+          "size": 31200000,
+          "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "launchTarget": "DFG Companion.app"
+        },
+        "android-universal": {
+          "url": "https://github.com/webmastjustin/dfg-companion/releases/download/v2.0.1/dfg-companion-2.0.1.apk",
+          "fileName": "dfg-companion-2.0.1.apk",
+          "format": "apk",
+          "size": 14600000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "launchTarget": "com.dfgaming.companion"
+        }
+      }
+    }
+  ]
+}

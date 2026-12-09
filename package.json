@@ -1,0 +1,28 @@
+{
+  "name": "dfgaming-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DFGaming unified cross-platform App Manager (Windows, macOS, Android) & GitHub Releases distribution hub",
+  "workspaces": [
+    "packages/shared",
+    "tools/dfg-publish",
+    "services/auth-gateway",
+    "apps/manager"
+  ],
+  "scripts": {
+    "dev:ui": "npm --workspace @dfg/manager run dev",
+    "dev:desktop": "npm --workspace @dfg/manager run tauri:dev",
+    "dev:android": "npm --workspace @dfg/manager run tauri:android:dev",
+    "dev:gateway": "npm --workspace @dfg/auth-gateway run dev",
+    "build": "npm --workspace @dfg/shared run build && npm --workspace @dfg/publish run build && npm --workspace @dfg/auth-gateway run build && npm --workspace @dfg/manager run build",
+    "catalog:build": "npm --workspace @dfg/publish run build-catalog",
+    "catalog:validate": "npm --workspace @dfg/publish run validate",
+    "publish:release": "npm --workspace @dfg/publish run publish",
+    "deploy:hub": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-hub.ps1",
+    "deploy:hub:page": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-hub.ps1 -PageOnly",
+    "test": "npm --workspace @dfg/shared run test && npm --workspace @dfg/publish run test && npm --workspace @dfg/auth-gateway run test && npm --workspace @dfg/manager run test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

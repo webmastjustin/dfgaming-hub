@@ -1,0 +1,22 @@
+{
+  "name": "@dfg/publish",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "dfg-publish": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build-catalog": "tsc -p tsconfig.json && node dist/cli.js build-catalog",
+    "validate": "tsc -p tsconfig.json && node dist/cli.js validate",
+    "publish": "tsc -p tsconfig.json && node dist/cli.js publish",
+    "test": "node --test dist/*.test.js"
+  },
+  "dependencies": {
+    "@dfg/shared": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  }
+}

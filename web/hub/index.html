@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFGaming Hub — App Manager Setup &amp; Download</title>
+<link rel="icon" href="/hub/assets/dfg-icon.ico">
+<style>
+  :root {
+    --bg: #11151c;
+    --bg-glow: #182131;
+    --panel: #191f28;
+    --panel-alt: #141922;
+    --line: #2a3240;
+    --line-strong: rgba(122, 162, 247, 0.45);
+    --text: #e6ebf5;
+    --dim: #8f9bb0;
+    --accent: #7aa2f7;
+    --accent-2: #5ccfe6;
+    --ok: #5fbf7f;
+    --warn: #d8a657;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, var(--bg-glow) 0%, var(--bg) 52%);
+    color: var(--text);
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 36px 20px 72px; }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+  .hero-logo {
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: 0.01em; }
+  .tag { color: var(--dim); margin: 0; font-size: 15px; }
+
+  .hero-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  h2 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .panel-highlight {
+    border-color: var(--line-strong);
+    background: linear-gradient(135deg, rgba(122, 162, 247, 0.1), rgba(92, 207, 230, 0.05) 60%, var(--panel));
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .segmented button.active {
+    background: #24374f;
+    color: #dbe8ff;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #24374f;
+    border: 1px solid var(--accent);
+    color: #dbe8ff;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn:hover { background: #2d4666; text-decoration: none; }
+  .btn-secondary {
+    background: var(--panel-alt);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: #1e2634; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(143, 155, 176, 0.14);
+    color: var(--text);
+  }
+  .pill-ok { background: rgba(95, 191, 127, 0.16); color: var(--ok); }
+  .pill-accent { background: rgba(122, 162, 247, 0.18); color: var(--accent); }
+  .pill-warn { background: rgba(216, 166, 87, 0.18); color: var(--warn); }
+
+  .download-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .dl-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dl-card.recommended {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 1px rgba(122, 162, 247, 0.2);
+  }
+  .dl-card h3 { margin: 0; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sub { font-size: 13px; color: var(--dim); margin: 0; }
+  .hash-line {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--dim);
+    word-break: break-all;
+  }
+
+  .app-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .app-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .app-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  code, pre { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  pre {
+    background: #0e131b;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 13px;
+    overflow-x: auto;
+    margin: 8px 0 0;
+  }
+  ol { margin: 8px 0 0; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  footer {
+    color: var(--dim);
+    font-size: 12.5px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="hero">
+    <img class="hero-logo" src="/hub/assets/dfg-logo.jpg" alt="DFGaming Logo">
+    <div>
+      <h1>DFGaming Hub</h1>
+      <p class="tag">One App Manager for Windows, macOS, and Android. Install, update, and launch all DFGaming games, apps, and mods from one place.</p>
+    </div>
+    <div class="hero-actions">
+      <div class="segmented" role="group" aria-label="Release channel">
+        <button id="ch-stable" class="active" type="button">Stable</button>
+        <button id="ch-beta" type="button">Beta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommended / Primary Download -->
+  <section class="panel panel-highlight">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+      <h2 style="margin:0">Download DFGaming Manager</h2>
+      <span id="manager-version-pill" class="pill pill-accent">Loading latest release...</span>
+    </div>
+    <p id="detected-os-copy" class="sub" style="margin-bottom:14px;">
+      Choose your platform below. Once installed, DFGaming Manager updates itself and all your DFGaming apps automatically.
+    </p>
+    <div id="primary-cta-wrap" style="margin-bottom:14px;"></div>
+
+    <div id="platform-downloads" class="download-grid">
+      <!-- Populated dynamically from /hub/catalog.json -->
+    </div>
+    <p id="manager-changelog" class="sub" style="margin-top:14px; white-space:pre-line;"></p>
+  </section>
+
+  <!-- Platform Setup Instructions -->
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+      <h2 style="margin:0">Setup Instructions</h2>
+      <div class="segmented" role="tablist" aria-label="Setup guide OS">
+        <button class="os-tab active" data-os="windows" type="button">Windows</button>
+        <button class="os-tab" data-os="macos" type="button">macOS</button>
+        <button class="os-tab" data-os="android" type="button">Android</button>
+      </div>
+    </div>
+
+    <div id="guide-windows" class="tab-panel active">
+      <ol>
+        <li>Download the <strong>Windows Installer (.exe)</strong> above.</li>
+        <li>Double-click the installer. If Windows SmartScreen asks because the build is community-signed, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</li>
+        <li>Launch <strong>DFGaming Manager</strong> from your Start Menu. It syncs directly with <code>https://dfgaming.net/hub/catalog.json</code>.</li>
+        <li>Pick any game, app, or mod and click <strong>Install</strong>. Future updates are detected and applied with one click.</li>
+      </ol>
+      <p class="sub" style="margin-top:12px;">Optional SHA-256 check in PowerShell:</p>
+      <pre>Get-FileHash .\DFGaming-Manager_*_x64-setup.exe -Algorithm SHA256</pre>
+    </div>
+
+    <div id="guide-macos" class="tab-panel">
+      <ol>
+        <li>Download the <strong>macOS Disk Image (.dmg)</strong> for Apple Silicon (M1–M4) or Intel.</li>
+        <li>Open the <code>.dmg</code> and drag <strong>DFGaming Manager.app</strong> into your <strong>Applications</strong> folder.</li>
+        <li>On first open, if macOS Gatekeeper blocks an unsigned build, right-click the app &rarr; <strong>Open</strong>, or run:</li>
+      </ol>
+      <pre>xattr -cr "/Applications/DFGaming Manager.app"</pre>
+      <p class="sub" style="margin-top:12px;">Optional SHA-256 check in Terminal:</p>
+      <pre>shasum -a 256 ~/Downloads/DFGaming-Manager_*.dmg</pre>
+    </div>
+
+    <div id="guide-android" class="tab-panel">
+      <ol>
+        <li>Tap the <strong>Android APK (.apk)</strong> download button above on your phone or tablet.</li>
+        <li>Open the downloaded <code>.apk</code> from your notifications or Files app.</li>
+        <li>If prompted, enable <strong>Install unknown apps</strong> for your browser, and allow it for <strong>DFGaming Manager</strong> when installing your first DFGaming Android game.</li>
+        <li>Open <strong>DFGaming Manager</strong> to browse, install, launch, and update Android games from the same hub.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Live Catalog Feed -->
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+      <h2 style="margin:0">Included Apps, Games &amp; Mods</h2>
+      <a href="/hub/catalog.json" target="_blank" rel="noopener" style="font-size:12.5px;">View raw catalog.json &rarr;</a>
+    </div>
+    <div id="catalog-grid" class="app-list">
+      <p class="sub">Loading catalog from <code>/hub/catalog.json</code>...</p>
+    </div>
+  </section>
+
+  <!-- Private / Invite-Only Note -->
+  <section class="panel">
+    <h2>Private &amp; Invite-Only Access</h2>
+    <p>Some DFGaming builds and test branches require an invite code or authorized GitHub account. Inside <strong>DFGaming Manager &rarr; Account &amp; Access</strong>, switch to <strong>Invite-Only Gateway</strong> to redeem your invite code, or connect your GitHub token for private repositories.</p>
+    <p class="sub">Looking for the standalone Wrath 3.3.5a launcher page? It is still available at <a href="/wow/">dfgaming.net/wow/</a> and also listed inside DFGaming Manager.</p>
+  </section>
+
+  <footer>
+    <span>DFGaming Hub · Unified feed: <a href="/hub/catalog.json">dfgaming.net/hub/catalog.json</a></span>
+    <span id="catalog-updated">Syncing...</span>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  const CATALOG_URLS = [
+    "/hub/catalog.json",
+    "https://github.com/webmastjustin/dfgaming-hub/releases/download/catalog-latest/catalog.json"
+  ];
+
+  let catalog = null;
+  let channel = "stable";
+
+  function detectOS() {
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return "android";
+    if (/Macintosh|Mac OS X/i.test(ua)) return "macos";
+    return "windows";
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    const units = ["B", "KB", "MB", "GB"];
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return (bytes / Math.pow(1024, i)).toFixed(i >= 2 ? 1 : 0) + " " + units[i];
+  }
+
+  function setActiveOsTab(os) {
+    document.querySelectorAll(".os-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.os === os);
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === "guide-" + os);
+    });
+  }
+
+  document.querySelectorAll(".os-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setActiveOsTab(btn.dataset.os));
+  });
+
+  document.getElementById("ch-stable").addEventListener("click", () => {
+    channel = "stable";
+    document.getElementById("ch-stable").classList.add("active");
+    document.getElementById("ch-beta").classList.remove("active");
+    render();
+  });
+  document.getElementById("ch-beta").addEventListener("click", () => {
+    channel = "beta";
+    document.getElementById("ch-beta").classList.add("active");
+    document.getElementById("ch-stable").classList.remove("active");
+    render();
+  });
+
+  function render() {
+    if (!catalog) return;
+    const os = detectOS();
+    const mgrRelease =
+      (channel === "beta" ? catalog.manager?.latestBeta : catalog.manager?.latestStable) ||
+      catalog.manager?.latestStable ||
+      catalog.manager?.latestBeta;
+
+    const pill = document.getElementById("manager-version-pill");
+    const changelogEl = document.getElementById("manager-changelog");
+    const dlContainer = document.getElementById("platform-downloads");
+    const primaryCta = document.getElementById("primary-cta-wrap");
+    const detectedCopy = document.getElementById("detected-os-copy");
+
+    if (mgrRelease) {
+      pill.textContent = "v" + mgrRelease.version + " (" + mgrRelease.channel + ")";
+      pill.className = "pill " + (mgrRelease.channel === "beta" ? "pill-warn" : "pill-ok");
+      changelogEl.textContent = mgrRelease.changelog ? "What's new: " + mgrRelease.changelog : "";
+
+      const platforms = mgrRelease.platforms || {};
+      const cards = [
+        {
+          os: "windows",
+          title: "Windows",
+          subtitle: "Windows 10 / 11 (64-bit)",
+          asset: platforms["windows-x86_64"]
+        },
+        {
+          os: "macos",
+          title: "macOS (Apple Silicon)",
+          subtitle: "M1 / M2 / M3 / M4 (.dmg)",
+          asset: platforms["macos-aarch64"],
+          secondary: platforms["macos-x86_64"] ? { label: "Intel Mac (.dmg)", url: platforms["macos-x86_64"].url } : null
+        },
+        {
+          os: "android",
+          title: "Android",
+          subtitle: "Android 8.0+ Universal APK",
+          asset: platforms["android-universal"] || platforms["android-arm64"]
+        }
+      ];
+
+      const recCard = cards.find((c) => c.os === os && c.asset);
+      if (recCard) {
+        detectedCopy.textContent =
+          "Detected " + recCard.title + ". Download the installer below — all DFGaming updates sync from this hub automatically.";
+        primaryCta.innerHTML =
+          '<a class="btn" href="' + recCard.asset.url + '" download>' +
+          'Download for ' + recCard.title + ' (v' + mgrRelease.version + ')' +
+          (recCard.asset.size ? ' · ' + formatBytes(recCard.asset.size) : '') +
+          '</a>';
+      } else {
+        primaryCta.innerHTML = "";
+      }
+
+      dlContainer.innerHTML = cards
+        .map((c) => {
+          const isRec = c.os === os;
+          if (!c.asset) {
+            return (
+              '<div class="dl-card">' +
+              '<h3>' + c.title + '</h3>' +
+              '<p class="sub">Build pending CI release.</p>' +
+              '</div>'
+            );
+          }
+          const secondaryHtml = c.secondary
+            ? '<a class="sub" href="' + c.secondary.url + '" download>Also available: ' + c.secondary.label + '</a>'
+            : "";
+          return (
+            '<div class="dl-card' + (isRec ? ' recommended' : '') + '">' +
+            '<h3>' + c.title + (isRec ? ' <span class="pill pill-accent">Recommended</span>' : '') + '</h3>' +
+            '<p class="sub">' + c.subtitle + (c.asset.size ? ' · ' + formatBytes(c.asset.size) : '') + '</p>' +
+            '<a class="btn btn-secondary" href="' + c.asset.url + '" download>Download ' + c.asset.format.toUpperCase() + '</a>' +
+            secondaryHtml +
+            '<div class="hash-line">SHA-256: ' + c.asset.sha256.slice(0, 16) + '&hellip;</div>' +
+            '</div>'
+          );
+        })
+        .join("");
+    }
+
+    const apps = catalog.apps || [];
+    const catalogGrid = document.getElementById("catalog-grid");
+    if (apps.length === 0) {
+      catalogGrid.innerHTML = '<p class="sub">No apps published yet.</p>';
+    } else {
+      catalogGrid.innerHTML = apps
+        .map((app) => {
+          const matching = (app.releases || []).filter((r) => channel === "beta" || r.channel === "stable");
+          const rel = matching[0] || (app.releases || [])[0];
+          const osSet = new Set();
+          if (rel && rel.platforms) {
+            Object.keys(rel.platforms).forEach((k) => {
+              if (k.startsWith("windows")) osSet.add("Windows");
+              else if (k.startsWith("macos")) osSet.add("macOS");
+              else if (k.startsWith("android")) osSet.add("Android");
+              else if (k === "universal") { osSet.add("Windows"); osSet.add("macOS"); osSet.add("Android"); }
+            });
+          }
+          const badges = Array.from(osSet)
+            .map((p) => '<span class="pill">' + p + '</span>')
+            .join("");
+          return (
+            '<div class="app-card">' +
+            '<div class="app-card-head">' +
+            '<strong>' + app.name + '</strong>' +
+            (rel ? '<span class="pill ' + (rel.channel === "beta" ? "pill-warn" : "pill-accent") + '">v' + rel.version + '</span>' : '') +
+            '</div>' +
+            '<p class="sub">' + app.tagline + '</p>' +
+            '<div class="meta-row"><span class="pill">' + app.kind + '</span>' + badges +
+            (app.privateAccess ? '<span class="pill pill-warn">Invite-Only</span>' : '') +
+            '</div>' +
+            '</div>'
+          );
+        })
+        .join("");
+    }
+
+    const updatedEl = document.getElementById("catalog-updated");
+    if (catalog.generatedAt) {
+      updatedEl.textContent = "Catalog updated " + new Date(catalog.generatedAt).toLocaleString();
+    }
+  }
+
+  async function init() {
+    setActiveOsTab(detectOS());
+    for (const url of CATALOG_URLS) {
+      try {
+        const res = await fetch(url, { cache: "no-cache" });
+        if (res.ok) {
+          catalog = await res.json();
+          render();
+          return;
+        }
+      } catch (_) {}
+    }
+    document.getElementById("manager-version-pill").textContent = "Catalog unavailable";
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

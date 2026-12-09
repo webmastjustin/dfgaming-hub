@@ -1,0 +1,41 @@
+{
+  "releases": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "publishedAt": "2026-12-09T00:00:00Z",
+      "changelog": "Initial release of DFGaming App Manager for Windows, macOS, and Android.",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.0/DFGaming-Manager_1.0.0_x64-setup.exe",
+          "fileName": "DFGaming-Manager_1.0.0_x64-setup.exe",
+          "format": "exe",
+          "size": 14500000,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.0/DFGaming-Manager_1.0.0_aarch64.dmg",
+          "fileName": "DFGaming-Manager_1.0.0_aarch64.dmg",
+          "format": "dmg",
+          "size": 16200000,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.0/DFGaming-Manager_1.0.0_x64.dmg",
+          "fileName": "DFGaming-Manager_1.0.0_x64.dmg",
+          "format": "dmg",
+          "size": 16800000,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000003"
+        },
+        "android-universal": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.0/dfgaming-manager-1.0.0-universal.apk",
+          "fileName": "dfgaming-manager-1.0.0-universal.apk",
+          "format": "apk",
+          "size": 19400000,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+          "launchTarget": "com.dfgaming.manager"
+        }
+      }
+    }
+  ]
+}

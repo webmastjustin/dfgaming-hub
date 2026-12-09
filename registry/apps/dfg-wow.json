@@ -1,0 +1,29 @@
+{
+  "id": "dfg-wow",
+  "name": "DFG WoW (Wrath 3.3.5a)",
+  "tagline": "Launcher & client manager for the DFGaming Wrath 3.3.5a realm",
+  "description": "Official DFGaming Wrath of the Lich King 3.3.5a launcher. Automatically syncs VIPMenu and MultiBot addons, sets the DFG realmlist, verifies client files, and launches Wow.exe.",
+  "kind": "game",
+  "developer": "DFGaming",
+  "tags": ["MMO", "Wrath 3.3.5a", "Windows"],
+  "sourceRepo": "webmastjustin/dfgaming-hub",
+  "privateAccess": false,
+  "releases": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "publishedAt": "2026-11-23T21:08:49Z",
+      "changelog": "- Syncs VIPMenu and MultiBot addons automatically\n- Configures DFG realmlist and verifies 3.3.5a client files\n- Includes DFGWoW.exe launcher and branding assets",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://dfgaming.net/wow/DFGWowLauncher.zip",
+          "fileName": "DFGWowLauncher.zip",
+          "format": "zip",
+          "size": 4234399,
+          "sha256": "71b7aa47896de33846aeffa8d68eb51daf058b820bcc13968409007a4a646cb4",
+          "launchTarget": "DFGWoW.exe"
+        }
+      }
+    }
+  ]
+}

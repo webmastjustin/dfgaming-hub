@@ -1,0 +1,86 @@
+{
+  "id": "dfg-arena",
+  "name": "DFG Arena",
+  "tagline": "Cross-platform multiplayer arena battler",
+  "description": "DFGaming's flagship cross-platform action game with unified saves, low-latency lobbies, and full mod support across Windows, macOS, and Android.",
+  "kind": "game",
+  "developer": "DFGaming",
+  "tags": ["Multiplayer", "Action", "Cross-Platform"],
+  "androidPackageId": "com.dfgaming.arena",
+  "sourceRepo": "webmastjustin/dfg-arena",
+  "privateAccess": false,
+  "releases": [
+    {
+      "version": "1.2.0-beta.1",
+      "channel": "beta",
+      "publishedAt": "2026-12-08T18:00:00Z",
+      "changelog": "- New Neo-Tokyo Arena map\n- Improved controller remapping on Android and macOS\n- Experimental Vulkan renderer toggle",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.2.0-beta.1/dfg-arena-1.2.0-beta.1-win64.zip",
+          "fileName": "dfg-arena-1.2.0-beta.1-win64.zip",
+          "format": "zip",
+          "size": 482000000,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "launchTarget": "DFGArena.exe"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.2.0-beta.1/dfg-arena-1.2.0-beta.1-macos-arm64.dmg",
+          "fileName": "dfg-arena-1.2.0-beta.1-macos-arm64.dmg",
+          "format": "dmg",
+          "size": 465000000,
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "launchTarget": "DFG Arena.app"
+        },
+        "android-arm64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.2.0-beta.1/dfg-arena-1.2.0-beta.1-arm64.apk",
+          "fileName": "dfg-arena-1.2.0-beta.1-arm64.apk",
+          "format": "apk",
+          "size": 215000000,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "launchTarget": "com.dfgaming.arena"
+        }
+      }
+    },
+    {
+      "version": "1.1.4",
+      "channel": "stable",
+      "publishedAt": "2026-11-28T12:00:00Z",
+      "changelog": "- Fixed lobby disconnect when switching Wi-Fi on Android\n- Reduced RAM usage by 18%\n- Balance updates for Season 2",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.1.4/dfg-arena-1.1.4-win64.zip",
+          "fileName": "dfg-arena-1.1.4-win64.zip",
+          "format": "zip",
+          "size": 470000000,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "launchTarget": "DFGArena.exe"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.1.4/dfg-arena-1.1.4-macos-arm64.dmg",
+          "fileName": "dfg-arena-1.1.4-macos-arm64.dmg",
+          "format": "dmg",
+          "size": 452000000,
+          "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "launchTarget": "DFG Arena.app"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.1.4/dfg-arena-1.1.4-macos-x64.dmg",
+          "fileName": "dfg-arena-1.1.4-macos-x64.dmg",
+          "format": "dmg",
+          "size": 458000000,
+          "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "launchTarget": "DFG Arena.app"
+        },
+        "android-arm64": {
+          "url": "https://github.com/webmastjustin/dfg-arena/releases/download/v1.1.4/dfg-arena-1.1.4-arm64.apk",
+          "fileName": "dfg-arena-1.1.4-arm64.apk",
+          "format": "apk",
+          "size": 208000000,
+          "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "launchTarget": "com.dfgaming.arena"
+        }
+      }
+    }
+  ]
+}
