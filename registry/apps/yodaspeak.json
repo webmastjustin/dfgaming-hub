@@ -11,41 +11,41 @@
   "privateAccess": false,
   "releases": [
     {
-      "version": "1.7.1",
+      "version": "1.7.2",
       "channel": "stable",
-      "publishedAt": "2026-12-09T20:17:00Z",
-      "changelog": "- NEW: Statler & Waldorf (The Muppets) — curmudgeonly balcony hecklers with two-line back-and-forth roasts, groan-worthy puns, DOHOHOHO!! laugh, custom balcony icon, and 46 seeded lines\n- Total synced SQLite DB expanded to 685+ lines across all 14 profiles (Work Pro + 13 comedy voices)",
+      "publishedAt": "2026-12-09T20:53:00Z",
+      "changelog": "- Added 1-click ✕ close pill right on the floating bar across Windows, macOS & Android\n- Added explicit Force Close Head & Quit App / Stop Service buttons in Windows Settings, macOS Menu Bar popover, and Android main card\n- Windows now cleanly replaces any older running YodaSpeak.exe on launch (plus --quit flag) so updates never leave a stuck floating head",
       "platforms": {
         "windows-x86_64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Windows.zip",
           "fileName": "YodaSpeak-Windows.zip",
           "format": "zip",
-          "size": 51783,
-          "sha256": "d7fe952b2eb805772f80bb368a7c25740fb028b8e1e6c065b34bb69426a4667f",
+          "size": 52424,
+          "sha256": "d634f5fecafce1d1835ba4a9c3c00fc7d7b51a0c919dc4f970c5fbcbb13b204d",
           "launchTarget": "YodaSpeak.exe"
         },
         "macos-aarch64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
           "fileName": "YodaSpeak-Mac.zip",
           "format": "zip",
-          "size": 53026,
-          "sha256": "6ea6dca7a7ee1feb38cb7610a6ef08072ae9d7e2f74c8ead0f8b255664d23297",
+          "size": 53336,
+          "sha256": "c687ea29dcab43b645ad57f583705f226d5a325a46f322d6942c3c21a0258d4a",
           "launchTarget": "build-and-install.sh"
         },
         "macos-x86_64": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
           "fileName": "YodaSpeak-Mac.zip",
           "format": "zip",
-          "size": 53026,
-          "sha256": "6ea6dca7a7ee1feb38cb7610a6ef08072ae9d7e2f74c8ead0f8b255664d23297",
+          "size": 53336,
+          "sha256": "c687ea29dcab43b645ad57f583705f226d5a325a46f322d6942c3c21a0258d4a",
           "launchTarget": "build-and-install.sh"
         },
         "android-universal": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak.apk",
           "fileName": "YodaSpeak.apk",
           "format": "apk",
-          "size": 19006073,
-          "sha256": "39c915e4ed088970354ea01115c9d8e53b8517bf0eaee51fadda2fbc680c28ae",
+          "size": 19022457,
+          "sha256": "4466f281909a9a76a4550777d62054606c03e30053d50d03961dfbc4031295f4",
           "launchTarget": "com.yodaspeak.app"
         }
       }
