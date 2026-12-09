@@ -1,6 +1,6 @@
 [package]
 name = "dfgaming-manager"
-version = "1.0.1"
+version = "1.0.2"
 description = "DFGaming Unified App Manager for Windows, macOS, and Android"
 authors = ["DFGaming"]
 edition = "2021"

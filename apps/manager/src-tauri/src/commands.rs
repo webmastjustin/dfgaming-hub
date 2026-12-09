@@ -4,13 +4,13 @@ use crate::catalog::{
 };
 use crate::installer;
 use crate::models::{
-    GitHubDeviceCodeResponse, InstalledAppRecord, ManagerSettings, ManagerUpdateStatus,
-    PlatformInfo, UnifiedCatalog, UserSession,
+    DownloadProgressEvent, GitHubDeviceCodeResponse, InstalledAppRecord, ManagerSettings,
+    ManagerUpdateStatus, PlatformInfo, UnifiedCatalog, UserSession,
 };
 use crate::state::AppState;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
 #[tauri::command]
 pub fn get_platform_info() -> PlatformInfo {
@@ -240,7 +240,26 @@ pub async fn install_app(
         cancels.remove(&app_id);
     }
 
-    let record = result?;
+    let record = match result {
+        Ok(rec) => rec,
+        Err(err) => {
+            if err != "Download cancelled" {
+                let _ = app_handle.emit(
+                    "download-progress",
+                    DownloadProgressEvent {
+                        app_id: app_id.clone(),
+                        version: version.clone(),
+                        stage: "error".to_string(),
+                        downloaded_bytes: 0,
+                        total_bytes: asset.size,
+                        percent: 0.0,
+                        message: Some(err.clone()),
+                    },
+                );
+            }
+            return Err(err);
+        }
+    };
     {
         let mut installed = state.installed.lock().map_err(|e| e.to_string())?;
         installed.insert(app_id, record.clone());

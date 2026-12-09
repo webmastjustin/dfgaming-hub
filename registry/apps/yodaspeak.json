@@ -1,21 +1,45 @@
 {
   "id": "yodaspeak",
   "name": "YodaSpeak",
-  "tagline": "12 swappable characters across 5 franchises + zero-credit Fun DB (Android & macOS)",
-  "description": "Rewrites messages on the fly into 12 characters organized by franchise: Star Wars (Yoda + Sassy, K-2SO), Borderlands (Mr. Torgue, Claptrap), The Princess Bride (Inigo Montoya, Vizzini, Fezzik), The Office (Michael Scott, Dwight Schrute, Kevin Malone), and Books & Fantasy (Gollum, Dr. Seuss) — backed by a synced 493-line SQLite Fun DB. Currently supported on Android and macOS (no Windows support yet).",
+  "tagline": "12 swappable characters across 5 franchises + zero-credit Fun DB (Windows, macOS & Android)",
+  "description": "Rewrites messages on the fly into 12 characters organized by franchise: Star Wars (Yoda + Sassy, K-2SO), Borderlands (Mr. Torgue, Claptrap), The Princess Bride (Inigo Montoya, Vizzini, Fezzik), The Office (Michael Scott, Dwight Schrute, Kevin Malone), and Books & Fantasy (Gollum, Dr. Seuss) — backed by a synced 493-line SQLite Fun DB. Supports Windows 10/11, macOS, and Android.",
   "kind": "app",
   "developer": "DFGaming",
-  "tags": ["Utility", "Android", "macOS", "Messaging"],
+  "tags": ["Utility", "Windows", "macOS", "Android", "Messaging"],
   "androidPackageId": "com.yodaspeak.app",
   "sourceRepo": "webmastjustin/dfgaming-hub",
   "privateAccess": false,
   "releases": [
     {
-      "version": "1.6.0",
+      "version": "1.6.1",
       "channel": "stable",
-      "publishedAt": "2026-12-09T15:30:00Z",
-      "changelog": "- Added The Princess Bride (Inigo Montoya, Vizzini, Fezzik) & The Office (Michael Scott, Dwight Schrute, Kevin Malone)\n- Organized all 12 characters into 5 franchise categories right inside the expandable floating head picker\n- Expanded synced SQLite Fun Messages DB to 493 seeded lines across all 12 characters",
+      "publishedAt": "2026-12-09T15:45:00Z",
+      "changelog": "- NEW: Native portable Windows 10/11 desktop app (YodaSpeak.exe) with non-focus-stealing floating bar, Ctrl+Shift+Y global hotkey, system tray, all 12 voices & synced 493-line Fun DB\n- Fixed macOS floating bar dragging: added dedicated ⋮⋮ drag handle + click-or-drag Character Head orb with first-mouse support",
       "platforms": {
+        "windows-x86_64": {
+          "url": "https://dfgaming.net/Yoda/YodaSpeak-Windows.zip",
+          "fileName": "YodaSpeak-Windows.zip",
+          "format": "zip",
+          "size": 46643,
+          "sha256": "7554cd142b5c4686bcb98f23e06bf35c8b2ecaa5c7c91d617ff42c746063377b",
+          "launchTarget": "YodaSpeak.exe"
+        },
+        "macos-aarch64": {
+          "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
+          "fileName": "YodaSpeak-Mac.zip",
+          "format": "zip",
+          "size": 49935,
+          "sha256": "4c6e61ee9fb6773229024abfc2d9ebbc87c90c153ab6baee115f950c15c58c63",
+          "launchTarget": "build-and-install.sh"
+        },
+        "macos-x86_64": {
+          "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
+          "fileName": "YodaSpeak-Mac.zip",
+          "format": "zip",
+          "size": 49935,
+          "sha256": "4c6e61ee9fb6773229024abfc2d9ebbc87c90c153ab6baee115f950c15c58c63",
+          "launchTarget": "build-and-install.sh"
+        },
         "android-universal": {
           "url": "https://dfgaming.net/Yoda/YodaSpeak.apk",
           "fileName": "YodaSpeak.apk",
@@ -23,22 +47,6 @@
           "size": 19003653,
           "sha256": "d28cd6a50c465da3b47f27654481d2dd695c652507264a17ba15900c5f5aa937",
           "launchTarget": "com.yodaspeak.app"
-        },
-        "macos-aarch64": {
-          "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
-          "fileName": "YodaSpeak-Mac.zip",
-          "format": "zip",
-          "size": 49338,
-          "sha256": "8b2eb82c14c75e518926c75f34f91908056ed3239f42ee13aece6a4e4c50e3b0",
-          "launchTarget": "build-and-install.sh"
-        },
-        "macos-x86_64": {
-          "url": "https://dfgaming.net/Yoda/YodaSpeak-Mac.zip",
-          "fileName": "YodaSpeak-Mac.zip",
-          "format": "zip",
-          "size": 49338,
-          "sha256": "8b2eb82c14c75e518926c75f34f91908056ed3239f42ee13aece6a4e4c50e3b0",
-          "launchTarget": "build-and-install.sh"
         }
       }
     }

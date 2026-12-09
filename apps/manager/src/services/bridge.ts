@@ -95,12 +95,12 @@ function writeLocal<T>(key: string, value: T): void {
 function detectWebPlatform(): PlatformInfo {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   if (/Android/i.test(ua)) {
-    return { os: "android", arch: "aarch64", target: "android-arm64", isMobile: true, managerVersion: "1.0.1" };
+    return { os: "android", arch: "aarch64", target: "android-arm64", isMobile: true, managerVersion: "1.0.2" };
   }
   if (/Mac/i.test(ua)) {
-    return { os: "macos", arch: "aarch64", target: "macos-aarch64", isMobile: false, managerVersion: "1.0.1" };
+    return { os: "macos", arch: "aarch64", target: "macos-aarch64", isMobile: false, managerVersion: "1.0.2" };
   }
-  return { os: "windows", arch: "x86_64", target: "windows-x86_64", isMobile: false, managerVersion: "1.0.1" };
+  return { os: "windows", arch: "x86_64", target: "windows-x86_64", isMobile: false, managerVersion: "1.0.2" };
 }
 
 const DEFAULT_PREVIEW_SETTINGS: ManagerSettings = {

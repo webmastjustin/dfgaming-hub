@@ -276,7 +276,8 @@
       <ol>
         <li>Download the <strong>macOS Disk Image (.dmg)</strong> for Apple Silicon (M1–M4) or Intel.</li>
         <li>Open the <code>.dmg</code> and drag <strong>DFGaming Manager.app</strong> into your <strong>Applications</strong> folder.</li>
-        <li>On first open, if macOS Gatekeeper blocks an unsigned build, right-click the app &rarr; <strong>Open</strong>, or run:</li>
+        <li>On first open, if macOS says <em>"Apple could not verify DFGaming Manager.app is free of malware"</em>: click <strong>Done</strong> (not Move to Trash), open <strong>System Settings &rarr; Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong>.</li>
+        <li>Or run this one-liner in Terminal to clear the download quarantine flag:</li>
       </ol>
       <pre>xattr -cr "/Applications/DFGaming Manager.app"</pre>
       <p class="sub" style="margin-top:12px;">Optional SHA-256 check in Terminal:</p>

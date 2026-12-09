@@ -174,6 +174,21 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
           </div>
         )}
 
+        {progress?.stage === "error" && progress.message && (
+          <div
+            style={{
+              padding: "10px 14px",
+              borderRadius: 10,
+              background: "rgba(248, 113, 113, 0.14)",
+              border: "1px solid rgba(248, 113, 113, 0.35)",
+              color: "#fecaca",
+              fontSize: 13
+            }}
+          >
+            {progress.message}
+          </div>
+        )}
+
         {isBusy && progress && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>

@@ -170,7 +170,20 @@ export const App: React.FC = () => {
       setInstalledList(updated);
       if (res.message) setNotice(res.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setError(msg);
+      setProgressMap((prev) => ({
+        ...prev,
+        [appId]: {
+          appId,
+          version,
+          stage: "error",
+          downloadedBytes: prev[appId]?.downloadedBytes ?? 0,
+          totalBytes: prev[appId]?.totalBytes ?? 0,
+          percent: 0,
+          message: msg
+        }
+      }));
     }
   };
 
@@ -454,6 +467,12 @@ export const App: React.FC = () => {
                             </span>
                           ))}
                         </div>
+
+                        {prog?.stage === "error" && prog.message && (
+                          <div style={{ fontSize: 12, color: "#fca5a5" }}>
+                            Install failed: {prog.message}
+                          </div>
+                        )}
 
                         {busy && prog && (
                           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

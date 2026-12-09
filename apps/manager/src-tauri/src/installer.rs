@@ -8,7 +8,7 @@ use futures_util::StreamExt;
 use reqwest::header::{ACCEPT, AUTHORIZATION};
 use sha2::{Digest, Sha256};
 use std::fs;
-use std::io::{self, Read};
+use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -95,11 +95,13 @@ pub async fn download_and_install(
         .map_err(|e| format!("Failed creating temp file: {e}"))?;
 
     let mut stream = response.bytes_stream();
+    let mut hasher = Sha256::new();
     let mut downloaded: u64 = 0;
     let mut last_percent: f64 = -1.0;
 
     while let Some(chunk_res) = stream.next().await {
         if cancel_flag.load(Ordering::Relaxed) {
+            drop(file);
             let _ = tokio::fs::remove_file(&archive_path).await;
             emit_progress(
                 app_handle,
@@ -117,6 +119,7 @@ pub async fn download_and_install(
         }
 
         let chunk = chunk_res.map_err(|e| format!("Network stream error: {e}"))?;
+        hasher.update(&chunk);
         file.write_all(&chunk)
             .await
             .map_err(|e| format!("Disk write error: {e}"))?;
@@ -144,10 +147,11 @@ pub async fn download_and_install(
             );
         }
     }
-    file.flush().await.map_err(|e| e.to_string())?;
+    file.flush().await.map_err(|e| format!("Disk flush error: {e}"))?;
+    file.sync_all().await.map_err(|e| format!("Disk sync error: {e}"))?;
     drop(file);
 
-    // Stage 2: SHA-256 verification
+    // Stage 2: SHA-256 verification (already computed on the fly while streaming — zero extra file-open lock)
     emit_progress(
         app_handle,
         DownloadProgressEvent {
@@ -161,11 +165,11 @@ pub async fn download_and_install(
         },
     );
 
-    let actual_sha = compute_sha256_file(&archive_path)?;
+    let actual_sha = hex::encode(hasher.finalize());
     if !actual_sha.eq_ignore_ascii_case(&asset.sha256) {
-        let _ = fs::remove_file(&archive_path);
+        let _ = tokio::fs::remove_file(&archive_path).await;
         return Err(format!(
-            "SHA-256 checksum mismatch! Expected {}, got {}",
+            "SHA-256 checksum mismatch! Expected {}, got {}. Click 'Sync Hub' to refresh the catalog and retry.",
             asset.sha256, actual_sha
         ));
     }
@@ -190,13 +194,21 @@ pub async fn download_and_install(
 
     match asset.format.as_str() {
         "zip" => {
-            installed_files = extract_zip_safe(&archive_path, &target_dir)?;
-            let _ = fs::remove_file(&archive_path);
+            let arch = archive_path.clone();
+            let dest = target_dir.clone();
+            installed_files = tokio::task::spawn_blocking(move || extract_zip_safe_retry(&arch, &dest))
+                .await
+                .map_err(|e| format!("Zip extraction task failed: {e}"))??;
+            let _ = tokio::fs::remove_file(&archive_path).await;
             final_install_path = target_dir;
         }
         "app-tar-gz" => {
-            installed_files = extract_tar_gz_safe(&archive_path, &target_dir)?;
-            let _ = fs::remove_file(&archive_path);
+            let arch = archive_path.clone();
+            let dest = target_dir.clone();
+            installed_files = tokio::task::spawn_blocking(move || extract_tar_gz_safe(&arch, &dest))
+                .await
+                .map_err(|e| format!("Archive extraction task failed: {e}"))??;
+            let _ = tokio::fs::remove_file(&archive_path).await;
             final_install_path = target_dir;
         }
         "pak" => {
@@ -318,18 +330,20 @@ fn sanitize_relative_path(raw: &str) -> Result<PathBuf, String> {
     Ok(clean)
 }
 
-fn compute_sha256_file(path: &Path) -> Result<String, String> {
-    let mut file = fs::File::open(path).map_err(|e| format!("Failed opening file for hash: {e}"))?;
-    let mut hasher = Sha256::new();
-    let mut buf = [0u8; 64 * 1024];
-    loop {
-        let n = file.read(&mut buf).map_err(|e| format!("Hash read error: {e}"))?;
-        if n == 0 {
-            break;
+fn extract_zip_safe_retry(archive_path: &Path, target_dir: &Path) -> Result<Vec<String>, String> {
+    let mut last_err = String::new();
+    for attempt in 0..5 {
+        match extract_zip_safe(archive_path, target_dir) {
+            Ok(files) => return Ok(files),
+            Err(e) => {
+                last_err = e;
+                if attempt < 4 {
+                    std::thread::sleep(std::time::Duration::from_millis(250 * (attempt + 1) as u64));
+                }
+            }
         }
-        hasher.update(&buf[..n]);
     }
-    Ok(hex::encode(hasher.finalize()))
+    Err(last_err)
 }
 
 fn extract_zip_safe(archive_path: &Path, target_dir: &Path) -> Result<Vec<String>, String> {
