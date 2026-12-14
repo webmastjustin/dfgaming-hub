@@ -1,0 +1,39 @@
+{
+  "id": "datapad",
+  "name": "Datapad",
+  "tagline": "Personal command center for finances, schedules, tasks, and voice controls",
+  "description": "Datapad Command Center for Android and macOS. Manage finances and Amazon order imports, track tasks and calendars, scan barcodes, and sync seamlessly with datapad-nexus.me.",
+  "kind": "app",
+  "developer": "DFGaming",
+  "iconUrl": "https://datapad-nexus.me/icon.png",
+  "tags": ["Productivity", "Finance", "Android", "macOS", "Command Center"],
+  "androidPackageId": "com.iuhcpe.datapad",
+  "sourceRepo": "webmastjustin/dfgaming-hub",
+  "privateAccess": false,
+  "releases": [
+    {
+      "version": "1.0.4",
+      "channel": "stable",
+      "publishedAt": "2026-12-14T20:26:46Z",
+      "changelog": "- Initial DFGaming Hub release for Android (com.iuhcpe.datapad) and macOS Apple Silicon\n- Standalone Datapad Command Center connected to datapad-nexus.me\n- Includes finance tracking, Amazon order import, tasks, calendar, barcode scanning, and local notifications",
+      "platforms": {
+        "android-universal": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/datapad-v1.0.4/Datapad-1.0.4.apk",
+          "fileName": "Datapad-1.0.4.apk",
+          "format": "apk",
+          "size": 51205347,
+          "sha256": "e17994757478184d6aabb4cc5b615fca73395a046cee55dc916aefa80986a4e8",
+          "launchTarget": "com.iuhcpe.datapad"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/datapad-v1.0.4/Datapad-1.0.4-arm64.dmg",
+          "fileName": "Datapad-1.0.4-arm64.dmg",
+          "format": "dmg",
+          "size": 137851256,
+          "sha256": "bc39e8d581851e5ed3aee579bf34717c6fb382406366bb779a6083c45ad38d7d",
+          "launchTarget": "Datapad.app"
+        }
+      }
+    }
+  ]
+}
