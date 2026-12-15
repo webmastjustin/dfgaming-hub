@@ -220,6 +220,13 @@ pub async fn download_and_install(
             final_install_path = target_dir;
         }
         "apk" => {
+            #[cfg(target_os = "android")]
+            let apks_dir = if data_dir.file_name().and_then(|n| n.to_str()) == Some("files") {
+                data_dir.join("apks")
+            } else {
+                data_dir.join("files").join("apks")
+            };
+            #[cfg(not(target_os = "android"))]
             let apks_dir = data_dir.join("apks");
             fs::create_dir_all(&apks_dir).map_err(|e| e.to_string())?;
             let dest_apk = apks_dir.join(&asset.file_name);

@@ -3,5 +3,6 @@
     <files-path name="dfg_files" path="." />
     <files-path name="dfg_apks" path="apks/" />
     <cache-path name="dfg_cache" path="." />
+    <cache-path name="dfg_cache_apks" path="apks/" />
     <external-files-path name="dfg_ext_files" path="." />
 </paths>

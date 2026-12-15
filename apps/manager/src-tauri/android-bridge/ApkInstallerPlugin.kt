@@ -59,11 +59,15 @@ class ApkInstallerPlugin(private val activity: Activity) : Plugin(activity) {
             return
         }
 
-        val apkUri = FileProvider.getUriForFile(
-            activity,
-            "${activity.packageName}.fileprovider",
-            apkFile
-        )
+        val authority = "${activity.packageName}.fileprovider"
+        val apkUri = try {
+            FileProvider.getUriForFile(activity, authority, apkFile)
+        } catch (_: IllegalArgumentException) {
+            val stagedDir = File(activity.cacheDir, "apks").apply { mkdirs() }
+            val stagedFile = File(stagedDir, apkFile.name)
+            apkFile.copyTo(stagedFile, overwrite = true)
+            FileProvider.getUriForFile(activity, authority, stagedFile)
+        }
 
         val installIntent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(apkUri, "application/vnd.android.package-archive")

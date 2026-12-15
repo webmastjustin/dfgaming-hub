@@ -61,11 +61,7 @@ class AndroidBridge(private val activity: Activity) {
                     .toString()
             }
 
-            val apkUri = FileProvider.getUriForFile(
-                activity,
-                "${activity.packageName}.fileprovider",
-                apkFile
-            )
+            val apkUri = resolveShareableApkUri(apkFile)
 
             activity.runOnUiThread {
                 val installIntent = Intent(Intent.ACTION_VIEW).apply {
@@ -86,6 +82,18 @@ class AndroidBridge(private val activity: Activity) {
                 .put("error", e.message ?: e.toString())
         }
         return result.toString()
+    }
+
+    private fun resolveShareableApkUri(apkFile: File): Uri {
+        val authority = "${activity.packageName}.fileprovider"
+        return try {
+            FileProvider.getUriForFile(activity, authority, apkFile)
+        } catch (_: IllegalArgumentException) {
+            val stagedDir = File(activity.cacheDir, "apks").apply { mkdirs() }
+            val stagedFile = File(stagedDir, apkFile.name)
+            apkFile.copyTo(stagedFile, overwrite = true)
+            FileProvider.getUriForFile(activity, authority, stagedFile)
+        }
     }
 
     @JavascriptInterface
