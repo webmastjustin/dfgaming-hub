@@ -1,6 +1,47 @@
 {
   "releases": [
     {
+      "version": "1.0.3",
+      "channel": "stable",
+      "publishedAt": "2026-12-15T05:51:04.474Z",
+      "changelog": "DFGaming Manager v1.0.3 for Windows, macOS, and Android.",
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.3/DFGaming.Manager_1.0.3_x64-setup.exe",
+          "githubRepo": "webmastjustin/dfgaming-hub",
+          "fileName": "DFGaming.Manager_1.0.3_x64-setup.exe",
+          "format": "exe",
+          "size": 2356285,
+          "sha256": "e18bbc78dda960d30268bc8adc231aee4fc7bb96f60872efb378312c2d1e7332"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.3/DFGaming.Manager_1.0.3_universal.dmg",
+          "githubRepo": "webmastjustin/dfgaming-hub",
+          "fileName": "DFGaming.Manager_1.0.3_universal.dmg",
+          "format": "dmg",
+          "size": 12275007,
+          "sha256": "fce6226cd217c4980f5a504cd4c4bdd594bb0af0b7d8d453bc5d5a0591b86494"
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.3/DFGaming.Manager_1.0.3_universal.dmg",
+          "githubRepo": "webmastjustin/dfgaming-hub",
+          "fileName": "DFGaming.Manager_1.0.3_universal.dmg",
+          "format": "dmg",
+          "size": 12275007,
+          "sha256": "fce6226cd217c4980f5a504cd4c4bdd594bb0af0b7d8d453bc5d5a0591b86494"
+        },
+        "android-universal": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/v1.0.3/dfgaming-manager-v1.0.3-arm64.apk",
+          "githubRepo": "webmastjustin/dfgaming-hub",
+          "fileName": "dfgaming-manager-v1.0.3-arm64.apk",
+          "format": "apk",
+          "size": 7993530,
+          "sha256": "35e65ad10036fef73ded4179b5dcab53634d7cf5b6d2fabaf9a334a5b6cee967",
+          "launchTarget": "com.dfgaming.manager"
+        }
+      }
+    },
+    {
       "version": "1.0.2",
       "channel": "stable",
       "publishedAt": "2026-12-09T20:23:45.383Z",
