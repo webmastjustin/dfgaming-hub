@@ -12,6 +12,30 @@
   "privateAccess": false,
   "releases": [
     {
+      "version": "1.0.5",
+      "channel": "stable",
+      "publishedAt": "2026-12-15T05:41:49Z",
+      "changelog": "- Fixed Google Calendar OAuth redirecting to localhost on Android and macOS desktop\n- Google sign-in now opens live https://datapad-nexus.me/api/google/auth with user owner context in the system browser\n- Calendar sync dialog now auto-refreshes connection status when returning to Datapad",
+      "platforms": {
+        "android-universal": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/datapad-v1.0.5/Datapad-1.0.5.apk",
+          "fileName": "Datapad-1.0.5.apk",
+          "format": "apk",
+          "size": 51205347,
+          "sha256": "050438a448712297f65472d34619684a5d3a45e0d504e81918df9e97442ff088",
+          "launchTarget": "com.iuhcpe.datapad"
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/webmastjustin/dfgaming-hub/releases/download/datapad-v1.0.5/Datapad-1.0.5-arm64.dmg",
+          "fileName": "Datapad-1.0.5-arm64.dmg",
+          "format": "dmg",
+          "size": 137851302,
+          "sha256": "62e7a9f6de5fbdbc64e668dc4142860ef9586b5a1684ca7325470c8937fd9528",
+          "launchTarget": "Datapad.app"
+        }
+      }
+    },
+    {
       "version": "1.0.4",
       "channel": "stable",
       "publishedAt": "2026-12-14T20:26:46Z",
